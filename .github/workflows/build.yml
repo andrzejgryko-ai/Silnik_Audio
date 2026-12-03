@@ -1,0 +1,63 @@
+name: Build MyDAW Engine
+
+# Buduje silnik audio MyDAW (mydaw_engine.dll) dla Windows 64-bit.
+# Gotowy plik: zakładka Actions -> wybrany przebieg -> Artifacts (na dole strony) -> "mydaw_engine-windows".
+# Gdyby budowanie się nie udało, w Artifacts pojawi się też "logi-windows" z pełnym logiem — przyślij go.
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    # windows-2022 = Visual Studio 2022 (z nim zbudował się DrawTune na JUCE 8.0.8)
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Wersje narzędzi
+        run: |
+          cmake --version
+          git --version
+
+      - name: Konfiguracja
+        run: |
+          set -o pipefail
+          cmake -B build -G "Visual Studio 17 2022" -A x64 -DMYDAW_BUILD_TESTS=ON 2>&1 | tee configure.log
+
+      - name: Budowanie silnika
+        run: |
+          set -o pipefail
+          cmake --build build --config Release --target mydaw_engine --parallel 4 2>&1 | tee build.log
+
+      - name: Test rdzenia
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          cmake --build build --config Release --target mydaw_core_test --parallel 4 2>&1 | tee test_build.log
+          ./build/Release/mydaw_core_test.exe 2>&1 | tee test.log
+
+      - name: Zapisz silnik
+        uses: actions/upload-artifact@v4
+        with:
+          name: mydaw_engine-windows
+          path: |
+            build/Release/mydaw_engine.dll
+            README.md
+
+      - name: Zapisz logi (przy błędzie)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logi-windows
+          path: |
+            configure.log
+            build.log
+            test_build.log
+            test.log
+            build/CMakeFiles/CMakeConfigureLog.yaml
+          if-no-files-found: ignore
