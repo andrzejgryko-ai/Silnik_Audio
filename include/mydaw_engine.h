@@ -43,6 +43,8 @@ MDE_API void mde_render_offline(mde_handle h, float* L, float* R, int frames);
 /* mierniki: out[14] = instL, instR, rmsL, rmsR, maxPeak, minDb, avgRms, hasMax, hasMin, hasAvg, clips, compGr, gateOpen, peakLin */
 MDE_API int mde_read_meter(mde_handle h, const char* channel_id, float* out14);
 MDE_API void mde_reset_meter_stats(mde_handle h);
+/* API 2: ostatnie n próbek wyjścia Master (analizator widma): out[0..n) = L, out[n..2n) = R; zwraca liczbę ramek */
+MDE_API int mde_read_scope(mde_handle h, float* out, int n);
 /* out[4] = obciążenie średnie, szczytowe, liczba przeciążeń, xruny karty */
 MDE_API void mde_get_stats(mde_handle h, double* out4);
 MDE_API void mde_reset_peak_load(mde_handle h);
@@ -82,6 +84,8 @@ MDE_API int mde_plugin_show_editor(mde_handle h, const char* key, const char* ti
 MDE_API void mde_plugin_close_editor(mde_handle h, const char* key);
 MDE_API int mde_plugin_editor_open(mde_handle h, const char* key);
 /* ile razy w oknie wtyczki naciśnięto spację od ostatniego sprawdzenia (program przełącza wtedy odtwarzanie) */
+/* API 2: Ctrl+S w oknie wtyczki */
+MDE_API int mde_poll_save_requests(mde_handle h);
 MDE_API int mde_poll_transport_requests(mde_handle h);
 /* test: jeden blok „karty” (wywołuje to, co robi wątek audio) — tylko do testów */
 MDE_API void mde_test_device_tick(mde_handle h, float* L, float* R, int frames);

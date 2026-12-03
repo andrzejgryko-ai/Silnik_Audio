@@ -136,6 +136,9 @@ public:
 
     // --- mierniki ---
     bool readMeter (const std::string& id, float* out14) const;
+    // ostatnie próbki wyjścia Master (analizator widma); zwraca liczbę skopiowanych ramek
+    int readScope (float* outL, float* outR, int n) const;
+    static constexpr int kScopeSize = 16384; // potęga 2
     void resetMeterStats() { resetStatsRequest.store (true); }
 
     EngineStats stats;
@@ -163,6 +166,9 @@ private:
 
     // wyjście na kanały karty
     std::atomic<int> outFirst { 0 }, outFirst2 { -1 };
+    float scopeL[kScopeSize] {}, scopeR[kScopeSize] {};
+    std::atomic<int64_t> scopeW { 0 };
+    void scopeWrite (const float* L, const float* R, int n);
 
     void retire (Graph* g);
     void renderBlock (Graph& g, float* L, float* R, int frames, int64_t start);

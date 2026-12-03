@@ -32,6 +32,7 @@ namespace mydaw {
 namespace {
 
 std::atomic<int> gTransportRequests { 0 };
+std::atomic<int> gSaveRequests { 0 };
 
 class EnginePlayHead : public juce::AudioPlayHead
 {
@@ -88,6 +89,11 @@ public:
         if (k == juce::KeyPress::spaceKey)
         {
             gTransportRequests.fetch_add (1);
+            return true;
+        }
+        if (k.getModifiers().isCommandDown() && (k.getKeyCode() == 'S' || k.getKeyCode() == 's'))
+        {
+            gSaveRequests.fetch_add (1); // Ctrl+S w oknie wtyczki: zapis projektu w programie
             return true;
         }
         return juce::DocumentWindow::keyPressed (k);
@@ -625,5 +631,6 @@ std::unique_ptr<HostLayer> createHostLayer (Engine& engine)
 }
 
 int hostTakeTransportRequests() { return gTransportRequests.exchange (0); }
+int hostTakeSaveRequests() { return gSaveRequests.exchange (0); }
 
 } // namespace mydaw

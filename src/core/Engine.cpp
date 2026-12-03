@@ -561,6 +561,31 @@ void Engine::renderOffline (float* L, float* R, int frames)
     inUse.store (nullptr, std::memory_order_release);
 }
 
+void Engine::scopeWrite (const float* L, const float* R, int n)
+{
+    int64_t w = scopeW.load (std::memory_order_relaxed);
+    for (int i = 0; i < n; ++i)
+    {
+        const int k = (int) ((w + i) & (kScopeSize - 1));
+        scopeL[k] = L[i];
+        scopeR[k] = R[i];
+    }
+    scopeW.store (w + n, std::memory_order_release);
+}
+
+int Engine::readScope (float* outL, float* outR, int n) const
+{
+    const int64_t w = scopeW.load (std::memory_order_acquire);
+    n = (int) std::min<int64_t> (std::min (n, kScopeSize / 2), w);
+    for (int i = 0; i < n; ++i)
+    {
+        const int k = (int) ((w - n + i) & (kScopeSize - 1));
+        outL[i] = scopeL[k];
+        outR[i] = scopeR[k];
+    }
+    return n;
+}
+
 void Engine::renderToDevice (float* const* out, int numOut, int frames)
 {
     Graph* g = current.load (std::memory_order_acquire);
@@ -608,6 +633,7 @@ void Engine::renderToDevice (float* const* out, int numOut, int frames)
                 if (p0 + m >= b.frames) previewActive.store (false);
             }
         }
+        scopeWrite (L, R, n);
         if (numOut >= 2)
         {
             if (out[f1]) std::memcpy (out[f1] + done, L, sizeof (float) * (size_t) n);

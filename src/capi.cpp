@@ -131,15 +131,16 @@ std::unique_ptr<HostLayer> createHostLayer (Engine& e)
     return std::unique_ptr<HostLayer> (new HostLayer());
 }
 int hostTakeTransportRequests() { return 0; }
+int hostTakeSaveRequests() { return 0; }
 }
 #else
-namespace mydaw { int hostTakeTransportRequests(); }
+namespace mydaw { int hostTakeTransportRequests(); int hostTakeSaveRequests(); }
 #endif
 
 extern "C" {
 
 MDE_API const char* mde_version (void) { return "1.0.0"; }
-MDE_API int mde_api_level (void) { return 1; }
+MDE_API int mde_api_level (void) { return 2; }
 
 MDE_API mde_handle mde_create (int with_host)
 {
@@ -332,6 +333,13 @@ MDE_API void mde_plugin_close_editor (mde_handle h, const char* key) { E (h)->ho
 MDE_API int mde_plugin_editor_open (mde_handle h, const char* key) { return E (h)->host->editorOpen (str (key)) ? 1 : 0; }
 
 MDE_API int mde_poll_transport_requests (mde_handle) { return mydaw::hostTakeTransportRequests(); }
+MDE_API int mde_poll_save_requests (mde_handle) { return mydaw::hostTakeSaveRequests(); }
+
+MDE_API int mde_read_scope (mde_handle h, float* out, int n)
+{
+    if (out == nullptr || n <= 0) return 0;
+    return E (h)->engine.readScope (out, out + n, n);
+}
 
 MDE_API void mde_test_device_tick (mde_handle h, float* L, float* R, int frames)
 {

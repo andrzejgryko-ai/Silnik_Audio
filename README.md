@@ -64,3 +64,6 @@ src/core/Json.h             opis grafu z Pythona
 src/juce/JuceHost.cpp       karta dźwiękowa, wtyczki VST3, okna wtyczek (JUCE 8)
 .github/workflows/build.yml budowanie na GitHubie
 ```
+
+## Interfejs 2
+Dodane `mde_read_scope` (analizator widma) i `mde_poll_save_requests` (Ctrl+S w oknach wtyczek). `mde_api_level()` zwraca 2; program w Pythonie przyjmuje 1 albo 2.
